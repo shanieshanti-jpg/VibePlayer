@@ -13,26 +13,30 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: Accept Android SDK licences
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Extract VibePlayer project
+        run: |
+          unzip -o VibePlayer_Upgraded.zip -d .
 
-      - name: Extract project ZIP
-        run: unzip -o VibePlayer_Upgraded.zip -d .
-
-      - name: Build Android APK
+      - name: Build VibePlayer APK
         run: gradle -p VibePlayer assembleDebug
 
       - name: Upload APK
@@ -40,3 +44,4 @@ jobs:
         with:
           name: VibePlayer-APK
           path: VibePlayer/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
